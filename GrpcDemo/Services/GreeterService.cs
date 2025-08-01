@@ -43,5 +43,23 @@ namespace GrpcDemo.Services
                 await Task.Delay(750); 
             }
         }
+
+        public override async Task<HelloReply> ClientStreamGreetings(
+            IAsyncStreamReader<HelloRequest> requestStream,
+            ServerCallContext context
+            )
+        {
+            var names = new List<string>();
+            await foreach (var message in requestStream.ReadAllAsync())
+            {
+                names.Add(message.Name);
+            }
+            var combinedMessage = "Hello " + string.Join(", ", names);
+
+            return new HelloReply
+            {
+                Message = combinedMessage
+            };
+        }
     }
 }

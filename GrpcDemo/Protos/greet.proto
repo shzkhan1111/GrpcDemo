@@ -10,6 +10,8 @@ service Greeter {
   rpc SayHello (HelloRequest) returns (HelloReply);
    rpc SayGoodbye (HelloRequest) returns (HelloReply);
    rpc StreamGreetings (HelloRequest) returns (stream HelloReply);
+   rpc ClientStreamGreetings (stream HelloRequest) returns (HelloReply);
+
 
 }
 
