@@ -12,11 +12,22 @@ Console.WriteLine("Response from gRPC: " + reply.Message);
 var goodbyeReply = await client.SayGoodbyeAsync(new HelloRequest { Name = "Shahzaib" });
 Console.WriteLine("Goodbye: " + goodbyeReply.Message);
 
-using var stream = client.StreamGreetings(new HelloRequest { Name = "Shahzaib" });
+using var cts = new CancellationTokenSource();
 
-await foreach(var response in stream.ResponseStream.ReadAllAsync())
+using var call = client.StreamGreetings(new HelloRequest { Name = "Shahzaib" } , cancellationToken: cts.Token);
+
+//await foreach(var response in stream.ResponseStream.ReadAllAsync())
+//{
+//    Console.WriteLine("Received: " + response.Message);
+//}
+var responseTask = Task.Run(async () =>
 {
-    Console.WriteLine("Received: " + response.Message);
-}
+    await foreach (var response in call.ResponseStream.ReadAllAsync(cts.Token))
+    {
+        Console.WriteLine(response.Message);
+    }
+});
 
+await Task.Delay(1000);
+cts.Cancel();
 Console.ReadLine();

@@ -27,15 +27,20 @@ namespace GrpcDemo.Services
         }
         public override async Task StreamGreetings(HelloRequest request, IServerStreamWriter<HelloReply> responseStream, ServerCallContext context)
         {
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < 10; i++)
             {
+                if (context.CancellationToken.IsCancellationRequested)
+                {
+                    Console.WriteLine("Client canceled the request.");
+                    break;
+                }
                 await responseStream.WriteAsync(new HelloReply
                 {
                     Message = $"Hello {request.Name}, message #{i + 1}"
                 });
 
                 //simulate delayed response
-                await Task.Delay(1000); 
+                await Task.Delay(750); 
             }
         }
     }
