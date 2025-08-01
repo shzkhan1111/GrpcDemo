@@ -28,8 +28,8 @@ Console.WriteLine("Goodbye: " + goodbyeReply.Message);
 //    }
 //});
 
-await Task.Delay(1000);
-cts.Cancel();
+//await Task.Delay(1000);
+//cts.Cancel();
 
 
 using var call = client.ClientStreamGreetings();
