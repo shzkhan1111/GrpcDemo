@@ -1,0 +1,42 @@
+using Grpc.Core;
+using GrpcDemo;
+
+namespace GrpcDemo.Services
+{
+    public class GreeterService : Greeter.GreeterBase
+    {
+        private readonly ILogger<GreeterService> _logger;
+        public GreeterService(ILogger<GreeterService> logger)
+        {
+            _logger = logger;
+        }
+
+        public override Task<HelloReply> SayHello(HelloRequest request, ServerCallContext context)
+        {
+            return Task.FromResult(new HelloReply
+            {
+                Message = "Hello " + request.Name
+            });
+        }
+        public override Task<HelloReply> SayGoodbye(HelloRequest request, ServerCallContext context)
+        {
+            return Task.FromResult(new HelloReply
+            {
+                Message = "Goodbye " + request.Name
+            });
+        }
+        public override async Task StreamGreetings(HelloRequest request, IServerStreamWriter<HelloReply> responseStream, ServerCallContext context)
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                await responseStream.WriteAsync(new HelloReply
+                {
+                    Message = $"Hello {request.Name}, message #{i + 1}"
+                });
+
+                //simulate delayed response
+                await Task.Delay(1000); 
+            }
+        }
+    }
+}
